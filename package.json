@@ -1,0 +1,20 @@
+{
+  "name": "uncivil",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Uncivil - a magical Civil War 15v15 multiplayer shooter",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "check": "node tests/check.mjs",
+    "sim": "node tests/sim.mjs",
+    "stuck": "node tests/stuck.mjs",
+    "test": "node tests/check.mjs && node tests/cannon.mjs && node tests/sim.mjs --matches 2 --humans 4",
+    "cannon": "node tests/cannon.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "ws": "^8.18.0"
+  }
+}

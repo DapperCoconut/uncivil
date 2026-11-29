@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Uncivil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "/three/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- MAIN MENU -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <div class="logo">
+        <div class="logo-year">— 1863 —</div>
+        <h1>UNCIVIL</h1>
+        <div class="logo-sub">The war awakened something ancient.</div>
+      </div>
+      <div class="sides">
+        <div class="side union"><span class="glyph">★</span><b>The Union</b><i>Arcane Corps · wielders of light magic</i></div>
+        <div class="vs">vs</div>
+        <div class="side confed"><span class="glyph">☠</span><b>The Confederacy</b><i>Shadow Brigade · practitioners of dark magic</i></div>
+      </div>
+      <label class="field">
+        <span>Your name</span>
+        <input id="nameInput" maxlength="16" placeholder="Pvt. Nobody" autocomplete="off" />
+      </label>
+      <button id="playBtn" class="big-btn">PLAY NOW</button>
+      <button id="corruptBtn" class="big-btn corrupt">☠ THE FALLEN · HOLD THE COURTHOUSE</button>
+      <div id="corruptNote" class="corrupt-note">Corrupted mode: you and your comrades hold the Appomattox courthouse against waves of the dead.
+        Beat 10 waves to unlock the <b>Juggernaut</b>.</div>
+      <div id="menuStatus" class="status">Connecting to the telegraph…</div>
+      <div class="options">
+        <label>View
+          <select id="viewSelect">
+            <option value="first">First person</option>
+            <option value="third">Third person</option>
+          </select>
+        </label>
+        <label>Mouse sensitivity <input id="sensInput" type="range" min="0.2" max="3" step="0.1" value="1" /></label>
+        <label>Volume <input id="volInput" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
+      </div>
+      <div class="howto">
+        <b>15 v 15 · 5-minute rounds · most kills wins</b><br />
+        Board the train at the station to reach the battlefield. Trains depart every 30 seconds.
+        Talk to the recruiting officer on the platform to change class.
+        Earn nickels by killing the enemy and winning, then spend them at the saloon's gunsmith.
+        Between rounds, relax at the Crossroads Saloon.
+      </div>
+      <div class="keys">
+        <span><kbd>WASD</kbd> move</span><span><kbd>W W</kbd> / <kbd>Shift</kbd> sprint</span><span><kbd>C</kbd> crouch</span><span><kbd>T</kbd> lock sabre direction</span><span><kbd>Space</kbd> jump</span>
+        <span><kbd>Scroll</kbd> zoom 1st ↔ 3rd</span><span><kbd>Ctrl</kbd> shift-lock</span><span><kbd>Middle-click</kbd> aim</span><span><kbd>E</kbd> interact</span><span><kbd>G</kbd> dance</span>
+        <span><kbd>1</kbd> musket</span><span><kbd>2</kbd> sabre</span><span><kbd>Click</kbd> fire / slash</span>
+        <span><kbd>Right-click</kbd> aim</span><span><kbd>R</kbd> reload</span><span><kbd>Q</kbd> officer's charge</span>
+        <span><kbd>Tab</kbd> scores</span><span><kbd>Esc</kbd> menu</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="lowBlood"></div>
+    <div id="hurtFlash"></div>
+    <canvas id="grain" width="192" height="108"></canvas>
+    <div id="critVignette"></div>
+    <div id="dmgDirs"></div>
+    <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+    <div id="slashDir" class="hidden"><i class="up"></i><i class="right"></i><i class="down"></i><i class="left"></i></div>
+    <div id="chargeGlow"></div>
+    <div id="fireOverlay"></div>
+    <div id="rageOverlay"></div>
+    <div id="burnMsg" class="hidden"></div>
+    <div id="buffs"></div>
+    <!-- a tonic's damage resistance: the ring drains as it runs out, the tonic inside it -->
+    <div id="tonicRing" class="hidden" title="Tonic: you take less damage while the ring lasts">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" fill="rgba(10, 30, 22, 0.75)" />
+        <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(0, 0, 0, 0.55)" stroke-width="6" />
+        <circle id="tonicArc" cx="32" cy="32" r="28" fill="none" stroke="#5affb0" stroke-width="5" stroke-linecap="round" transform="rotate(-90 32 32)" />
+      </svg>
+      <canvas id="tonicIcon" width="88" height="88"></canvas>
+      <span id="tonicTime"></span>
+    </div>
+    <div id="shiftlock" class="hidden">⇔ Shift-lock</div>
+    <div id="chargeBar" class="hidden"><div class="ch-fill" id="chargeFill"></div><span id="chargeText">Charge</span></div>
+    <div id="powder" class="hidden" title="Black powder: every reload pours some from your flask. Refill it at your station.">
+      <canvas id="powderCanvas" width="400" height="84"></canvas>
+    </div>
+    <div id="carts" class="hidden" title="Prepackaged powder: each cartridge loads your gun once. Refilled at your station and when you respawn."></div>
+    <!-- the inventory: one square per thing carried, bottom middle -->
+    <div id="weaponBar" class="hidden">
+      <div class="slot" id="slot0"><kbd>1</kbd><canvas class="icon" width="112" height="112"></canvas><div class="wtxt"><span class="wname">Musket</span><span class="wstate" id="musketState">Loaded</span></div><div class="rbar"><b id="reloadBar"></b></div></div>
+      <div class="slot" id="slot1"><kbd>2</kbd><canvas class="icon" width="112" height="112"></canvas><div class="wtxt"><span class="wname">Sabre</span><span class="wstate" id="sabreState">Drag the mouse to aim a slash</span></div></div>
+      <div class="slot" id="slot2"><kbd>3</kbd><canvas class="icon" width="112" height="112"></canvas><div class="wtxt"><span class="wname">Spellbook</span><span class="wstate" id="bookState">Mana 100</span></div><div class="rbar mana"><b id="manaBar"></b></div></div>
+      <div class="slot hidden" id="slotI"><kbd>4</kbd><canvas class="icon" width="112" height="112"></canvas><div class="wtxt"><span class="wname" id="itemName">Other</span><span class="wstate" id="itemState"></span></div><div class="rbar"><b id="itemBar"></b></div></div>
+      <div class="slot hidden" id="slot3"><kbd>5</kbd><canvas class="icon" width="112" height="112"></canvas><div class="wtxt"><span class="wname">Swab</span><span class="wstate" id="swabState"></span></div><div class="rbar"><b id="swabBar"></b></div></div>
+      <div class="slot hidden" id="slot4"><kbd>6</kbd><canvas class="icon" width="112" height="112"></canvas><div class="wtxt"><span class="wname" id="shotName">Round Shot</span><span class="wstate" id="shotState"></span></div></div>
+    </div>
+    <div id="spellHud" class="hidden">
+      <div id="spellRing"><span class="g up"></span><span class="g right"></span><span class="g down"></span><span class="g left"></span><span class="g kq"></span><span class="g ke"></span></div>
+      <div id="spellQueue"><span class="q"></span><span class="q"></span><span class="q"></span></div>
+      <div id="spellHint"></div>
+    </div>
+    <div id="blood">
+      <svg viewBox="0 0 100 130" aria-hidden="true">
+        <defs>
+          <clipPath id="dropClip"><path d="M50 6 C50 6 14 54 14 84 A36 36 0 0 0 86 84 C86 54 50 6 50 6Z" /></clipPath>
+          <linearGradient id="bloodGrad" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#f0283f" />
+            <stop offset="0.55" stop-color="#b3101f" />
+            <stop offset="1" stop-color="#5e0610" />
+          </linearGradient>
+          <radialGradient id="glassGrad" cx="0.4" cy="0.65" r="0.6">
+            <stop offset="0" stop-color="#2a0c0c" stop-opacity="0.55" />
+            <stop offset="1" stop-color="#0c0303" stop-opacity="0.85" />
+          </radialGradient>
+          <pattern id="bleedStripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="8" height="8" fill="#3a0208" />
+            <rect width="4" height="8" fill="#7a0a16" />
+          </pattern>
+        </defs>
+        <path d="M50 6 C50 6 14 54 14 84 A36 36 0 0 0 86 84 C86 54 50 6 50 6Z" fill="url(#glassGrad)" />
+        <g clip-path="url(#dropClip)">
+          <path id="bloodWave" fill="url(#bloodGrad)" d="" />
+          <path id="bloodWave2" fill="#ff5a6a" fill-opacity="0.25" d="" />
+          <rect id="bleedBand" x="0" width="100" y="0" height="0" fill="url(#bleedStripes)" />
+        </g>
+        <path d="M50 6 C50 6 14 54 14 84 A36 36 0 0 0 86 84 C86 54 50 6 50 6Z" fill="none" stroke="#1a0505" stroke-width="4" />
+        <path d="M50 6 C50 6 14 54 14 84 A36 36 0 0 0 86 84 C86 54 50 6 50 6Z" fill="none" stroke="#e0b955" stroke-opacity="0.55" stroke-width="1.4" />
+        <path d="M32 66 C26 78 25 90 31 101" fill="none" stroke="#fff" stroke-opacity="0.42" stroke-width="4" stroke-linecap="round" />
+        <circle cx="35" cy="56" r="2.6" fill="#fff" fill-opacity="0.45" />
+      </svg>
+      <div id="bloodNum">100</div>
+      <div id="bleedNum"></div>
+      <div class="drip"></div>
+    </div>
+    <div id="deathScreen" class="hidden"><div class="d-title">SLAIN</div><div class="d-by" id="deathBy"></div><div class="d-timer" id="deathTimer"></div></div>
+    <div id="topbar">
+      <div class="score union"><span class="tname">UNION</span><span id="scoreU">0</span></div>
+      <div class="clock"><div id="phaseLabel">INTERMISSION</div><div id="clockTime">0:30</div></div>
+      <div class="score confed"><span id="scoreC">0</span><span class="tname">CONFED.</span></div>
+    </div>
+    <div id="trainInfo" class="hidden"></div>
+    <!-- Corrupted mode: the wave, and how many of the corrupted are left -->
+    <div id="siegeBar" class="hidden"><div class="sg-wave" id="siegeWave"></div><div class="sg-track"><b id="siegeFill"></b></div><div class="sg-left" id="siegeLeft"></div></div>
+    <div id="crosshair"></div>
+    <div id="prompt" class="hidden"></div>
+    <!-- duels: a challenge waiting for an answer, and the party forming in the saloon -->
+    <div id="duelInvite" class="hidden"></div>
+    <div id="pianoHelp" class="hidden">Play with <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> · <kbd>E</kbd> to stand up</div>
+    <div id="regionTitle"></div>
+    <div id="classMenu" class="hidden">
+      <div class="cm-title">Recruiting Officer</div>
+      <div class="cm-line" id="classLine"></div>
+      <div id="classCards"></div>
+      <div class="cm-help">Press <kbd>1</kbd>–<kbd>9</kbd> to enlist as that class · <kbd>E</kbd> to leave</div>
+    </div>
+    <div id="shopMenu" class="hidden">
+      <div class="sh-head">
+        <div class="sh-title">
+          <div class="cm-title">The Gunsmith</div>
+          <div class="cm-line" id="shopLine"></div>
+        </div>
+        <div class="shop-purse">Purse <b id="shopPurse">0¢</b></div>
+        <button class="sh-x" id="shopClose" title="Leave (E)">✕</button>
+      </div>
+      <div class="sh-tabs" id="shopTabs"></div>
+      <div class="sh-body">
+        <div class="sh-grid" id="shopRows"></div>
+        <div class="sh-detail" id="shopDetail"></div>
+      </div>
+      <div class="cm-help">Click a piece to look it over · <kbd>1</kbd>–<kbd>9</kbd> pick · <kbd>Enter</kbd> buy or equip · <kbd>←</kbd> <kbd>→</kbd> class · <kbd>E</kbd> leave<br />
+        <span id="shopEarn"></span></div>
+    </div>
+    <div id="heatBar" class="hidden"><div class="lb-track"><div class="lb-fill" id="heatFill"></div></div><span id="heatText">Heat</span></div>
+    <div id="loadBar" class="hidden"><div class="lb-track"><div class="lb-risk"></div><div class="lb-fill" id="loadFill"></div></div><span id="loadText">Hold R to pack powder</span></div>
+    <div id="toasts"></div>
+    <div id="teamBadge"></div>
+    <div id="purse" title="Nickels: spend them at the saloon gunsmith">0¢</div>
+    <div id="hint"><kbd>R</kbd> reload · <kbd>MMB</kbd> aim · <kbd>C</kbd> crouch · <kbd>Shift</kbd> sprint · <kbd>T</kbd> lock sabre · <kbd>Scroll</kbd> zoom · <kbd>Ctrl</kbd> shift-lock · <kbd>E</kbd> interact</div>
+  </div>
+
+  <div id="scoreboard" class="hidden"></div>
+  <div id="results" class="hidden"></div>
+
+  <div id="duelPanel" class="hidden"></div>
+  <div id="votePanel" class="hidden"></div>
+  <div id="pause" class="screen hidden">
+    <div class="pause-inner" id="pauseMain">
+      <h2>Paused</h2>
+      <button id="resumeBtn" class="big-btn">RESUME</button>
+      <div><button id="loadoutBtn" class="big-btn alt">LOADOUT</button></div>
+      <div class="options">
+        <label>View
+          <select id="viewSelect2">
+            <option value="first">First person</option>
+            <option value="third">Third person</option>
+          </select>
+        </label>
+        <label>Mouse sensitivity <input id="sensInput2" type="range" min="0.2" max="3" step="0.1" value="1" /></label>
+        <label>Volume <input id="volInput2" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
+      </div>
+      <button id="leaveBtn" class="small-btn">Leave game</button>
+    </div>
+    <!-- the loadout: every class's kit, with the soldier wearing it -->
+    <div id="loadout" class="hidden">
+      <div class="lo-head">
+        <div class="cm-title">Loadout</div>
+        <div class="shop-purse">Purse <b id="loPurse">0¢</b></div>
+        <button class="small-btn" id="loBack">Back</button>
+      </div>
+      <div class="sh-tabs" id="loTabs"></div>
+      <div class="lo-body">
+        <div class="lo-stage">
+          <canvas id="loCanvas"></canvas>
+          <div class="lo-show" id="loShow"></div>
+          <div class="lo-hint">Drag to turn him round</div>
+        </div>
+        <div class="lo-side">
+          <div id="loSlots"></div>
+          <div class="sh-detail lo-detail" id="loDetail"></div>
+        </div>
+      </div>
+      <div class="lo-note" id="loNote"></div>
+    </div>
+  </div>
+
+  <div id="disconnected" class="screen hidden">
+    <div class="pause-inner">
+      <h2>Telegraph line cut</h2>
+      <p>Lost connection to the server.</p>
+      <button class="big-btn" onclick="location.reload()">BACK TO MENU</button>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
