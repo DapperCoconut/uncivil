@@ -4,9 +4,9 @@
 import * as THREE from 'three';
 import { MATS } from './materials.js';
 import { makeSwab } from './weapons.js';
-import { CANNON, cannonCollider, stepRoundShot, SHOT_STEP } from '/shared/cannon.js';
-import { groundHeight } from '/shared/terrain.js';
-import { viewRegion } from '/shared/constants.js';
+import { CANNON, cannonCollider, stepRoundShot, SHOT_STEP } from '../shared/cannon.js';
+import { groundHeight } from '../shared/terrain.js';
+import { viewRegion } from '../shared/constants.js';
 
 const geoBox = new THREE.BoxGeometry(1, 1, 1);
 const geoCyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 14);

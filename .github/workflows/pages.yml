@@ -1,0 +1,43 @@
+# Publishes the client to GitHub Pages on every push to main.
+# The site is client/ plus shared/ and the three.js build, laid out the way server.js serves them.
+name: Deploy client to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Assemble site
+        run: |
+          mkdir -p dist/three/build
+          cp -r client/. dist/
+          cp -r shared dist/shared
+          cp node_modules/three/build/three.module.js dist/three/build/
+          touch dist/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

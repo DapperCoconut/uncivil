@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { MATS, GEOMS } from './materials.js';
-import { fieldHeight, FIELD } from '/shared/terrain.js';
-import { noise2, smoothstep } from '/shared/util.js';
-import { TRAINS } from '/shared/train.js';
-import { fortGround, fortOutside, FORT } from '/shared/fortplan.js';
-import { MARCH, marchGround, riverZ } from '/shared/marchplan.js';
+import { fieldHeight, FIELD } from '../shared/terrain.js';
+import { noise2, smoothstep } from '../shared/util.js';
+import { TRAINS } from '../shared/train.js';
+import { fortGround, fortOutside, FORT } from '../shared/fortplan.js';
+import { MARCH, marchGround, riverZ } from '../shared/marchplan.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();

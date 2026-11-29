@@ -7,7 +7,7 @@ import {
   makeMelee, setAlt, makeThrustRig, thrustPose, jabK, BASH_TIME, setPlug, makeInstrument, makeDrumstick, drillTime, attachStock, setShotKind, makeBolt, makeReloadAnimator,
 } from './weapons.js';
 import { DualCopy, CHARM_KINDS, makeCharm, animateCharm, makeWings, animateWings, addBladeFlames, setBladeFlames } from './charms.js';
-import { WEAPONS, MUSKET, SABRE, SPELLBOOK, GUNS, FIREARMS, gunOf, kitOf, AXE, SWAB_W, SHOT_W, HAND_AXE, bladeStats, bayonetFor, thrustsOn, DOPPEL, FIFE_W, ITEM_W, CLASSES, FORGE } from '/shared/combat.js';
+import { WEAPONS, MUSKET, SABRE, SPELLBOOK, GUNS, FIREARMS, gunOf, kitOf, AXE, SWAB_W, SHOT_W, HAND_AXE, bladeStats, bayonetFor, thrustsOn, DOPPEL, FIFE_W, ITEM_W, CLASSES, FORGE } from '../shared/combat.js';
 import { makeItemModel, animateItem, makeSiegeArmor, makeGild, animateGild, makeXray, makeKnightArmor } from './items.js';
 const _zAxis = new THREE.Vector3(0, 0, 1), _sd = new THREE.Vector3();
 

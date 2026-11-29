@@ -1,7 +1,7 @@
 // The powder flask on the HUD: a glass-fronted box holding a pile of real black-powder grains.
 // Reloading scoops powder out (a dip that slumps back level, with grains flung up), and refilling pours it in
 // (grains fall from the lid and pile up). The pile is a column heightmap that relaxes to its angle of repose.
-import { POWDER } from '/shared/combat.js';
+import { POWDER } from '../shared/combat.js';
 
 const COLS = 96;
 const REPOSE = 0.9; // the steepest slope (px per column) the pile holds

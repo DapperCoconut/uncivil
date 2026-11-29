@@ -3,7 +3,7 @@
 // powder, and the breath running out of a swimmer.
 import * as THREE from 'three';
 import { MATS } from './materials.js';
-import { WATER, BOAT, NAVAL_X } from '/shared/constants.js';
+import { WATER, BOAT, NAVAL_X } from '../shared/constants.js';
 
 const geoBox = new THREE.BoxGeometry(1, 1, 1);
 const geoCyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 10);

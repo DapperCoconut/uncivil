@@ -1,5 +1,5 @@
 // Blood drop, weapon slots, low-blood / critical screen effects, hit markers, damage direction, death screen.
-import { MAX_BLOOD, MUSKET, SABRE, SPELLBOOK, SPELLS, MAX_GLYPHS, SWAB_W, SHOT_W, ITEM_W, castCanGrow, bookKeys, PREPACK } from '/shared/combat.js';
+import { MAX_BLOOD, MUSKET, SABRE, SPELLBOOK, SPELLS, MAX_GLYPHS, SWAB_W, SHOT_W, ITEM_W, castCanGrow, bookKeys, PREPACK } from '../shared/combat.js';
 import { paintItem } from './inventory.js';
 import * as SFX from './audio.js';
 import { glyphIcon, paintIcon } from './spells.js';

@@ -1,20 +1,20 @@
 import * as THREE from 'three';
-import { buildWorld } from '/shared/world.js';
-import { StaticWorld, PhysEnv, stepCharacter, advanceTrains, stepClimb, swimmingAt } from '/shared/physics.js';
-import { PLAYER, regionOf, viewRegion, TEAMS, DUEL, CORRUPT, MAPS, WATER, BOAT, waterAt, FORT_X, MARCH_X, CONVOY_X } from '/shared/constants.js';
-import { CONVOY, convoyLayout, absentGroups, isConvoyGroup, carGroup, CAR_KINDS, RAILS_W } from '/shared/convoyplan.js';
+import { buildWorld } from '../shared/world.js';
+import { StaticWorld, PhysEnv, stepCharacter, advanceTrains, stepClimb, swimmingAt } from '../shared/physics.js';
+import { PLAYER, regionOf, viewRegion, TEAMS, DUEL, CORRUPT, MAPS, WATER, BOAT, waterAt, FORT_X, MARCH_X, CONVOY_X } from '../shared/constants.js';
+import { CONVOY, convoyLayout, absentGroups, isConvoyGroup, carGroup, CAR_KINDS, RAILS_W } from '../shared/convoyplan.js';
 import { ConvoyView } from './convoy.js';
-import { rideOf, steamFor } from '/shared/train.js';
+import { rideOf, steamFor } from '../shared/train.js';
 import { buildNavalWater, BoatViews, boatSeat, rowLocal, NavalHud } from './naval.js';
-import { groundHeight } from '/shared/terrain.js';
+import { groundHeight } from '../shared/terrain.js';
 import {
   TRAINS, trainSpeed, secondsToDeparture, cycleTime, ARRIVE_END, DOORS_OPEN, DOORS_CLOSE, DEPART, TRAIN_EXTENT,
-} from '/shared/train.js';
+} from '../shared/train.js';
 import { buildParts, buildTerrain, TrainView, makeSky, ATMOS, buildCourtGround, buildTownGround, buildFortGround, buildMarchGround, buildMarchRiver } from './worldview.js';
 import { Character } from './character.js';
 import { FirstPersonRig, RELOAD_TIME, strikeAngle, makeGun, makePowderPacket, glowTexture, makeFireGrenade, animateGrenade, FloatingGun, FloatingInstrument, noteTexture, makeMortarShell, makeBolt } from './weapons.js';
 import { StructureViews } from './structures.js';
-import { STRUCTS, BUILD, REINFORCE, placeProblem, caltropsAt, CALTROP, structColliders, wallKind, moltenCover } from '/shared/structures.js';
+import { STRUCTS, BUILD, REINFORCE, placeProblem, caltropsAt, CALTROP, structColliders, wallKind, moltenCover } from '../shared/structures.js';
 import { makeInfernal } from './engkit.js';
 import { CombatHud } from './combathud.js';
 import {
@@ -43,7 +43,7 @@ import {
   PREPACK_I, powderPer, GRAPE_W, CHAIN_W, BAR_W, BLANK_W, DROWN_W, BUCKET, BRIDGE,
   CROSSBOW, BREECH_REV, BRIDLE, PROTOTYPE, BOLT, BREECH, breechHeat, PREPACK,
   MACE, MAGICPIERCER, GATLING, SHATTER, setupOf, packOf,
-} from '/shared/combat.js';
+} from '../shared/combat.js';
 import { GolemView } from './golems.js';
 import { paintItem } from './inventory.js';
 import { makeItemModel, animateItem } from './items.js';
@@ -51,10 +51,11 @@ import {
   CANNON, CSTATE, CSTATE_NAMES, clampAim, clampElev, workSpot, breechPos, muzzlePos, barrelDir, stepRoundShot, SHOT_STEP,
   CANISTER, SHOT_ROUND, SHOT_CANISTER, SHOT_CASE, SHOT_HOT, SHOT_HOTCAN, isCanLoad, SHOT_NAMES, CANNON_TOP, onCannonTop,
   SHOT_CHARGE, SHOT_CHAIN, SHOT_BAR, SHOT_GRAPE, NAVAL_SHOT, isNavalLoad, needsCharge, navalStateName, EXTRACT,
-} from '/shared/cannon.js';
+} from '../shared/cannon.js';
 import { makePortableMortar, makeMortarBomb, makeCaseShot, makeHotShot } from './newkit.js';
 import { CannonViews } from './cannons.js';
 import { Net } from './net.js';
+import { STATUS_URL } from './config.js';
 import * as SFX from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -7092,7 +7093,7 @@ $('leaveBtn').addEventListener('click', () => { net.close(); location.reload(); 
 async function refreshStatus() {
   if (G.state !== 'menu') return;
   try {
-    const s = await (await fetch('/status')).json();
+    const s = await (await fetch(STATUS_URL)).json();
     $('menuStatus').textContent = s.players > 0
       ? `${s.players} soldier${s.players === 1 ? '' : 's'} in ${s.rooms} battle${s.rooms === 1 ? '' : 's'} — you'll join them`
       : 'No one on the field yet — bots will fill the ranks';

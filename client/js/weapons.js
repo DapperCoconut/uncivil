@@ -8,7 +8,7 @@ import {
   bladeStats, DOPPEL, BAYONET, RIFLE_BAYONET, PLUG_BAYONET, thrustsOn,
   REPEATER, DBL_BUSS, AXE_GUN, VOLLEY, MORTAR_W, FIFE_W, ITEM_W, STEEL_REV, MAGIC_I,
   MAGICPIERCER, GATLING, CROSSBOW, BREECH_REV, PROTOTYPE,
-} from '/shared/combat.js';
+} from '../shared/combat.js';
 import { drawGlyph } from './spells.js';
 import { DualCopy, CHARM_KINDS, makeCharm, animateCharm, addBladeFlames, setBladeFlames } from './charms.js';
 import { makeItemModel, animateItem, makeGild, animateGild } from './items.js';

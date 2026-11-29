@@ -1,10 +1,10 @@
 // Engineer structures on the battlefield: barricades, stakes and caltrops, the frame of one still being hammered up,
 // a bar over each showing its build progress or its damage, and the ghost of one being laid out.
 import * as THREE from 'three';
-import { STRUCTS, BUILD, REINFORCE, footing } from '/shared/structures.js';
-import { groundHeight } from '/shared/terrain.js';
-import { viewRegion } from '/shared/constants.js';
-import { mulberry32 } from '/shared/util.js';
+import { STRUCTS, BUILD, REINFORCE, footing } from '../shared/structures.js';
+import { groundHeight } from '../shared/terrain.js';
+import { viewRegion } from '../shared/constants.js';
+import { mulberry32 } from '../shared/util.js';
 
 const geoBox = new THREE.BoxGeometry(1, 1, 1);
 const geoCyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 8);

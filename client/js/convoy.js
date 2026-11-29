@@ -12,9 +12,9 @@
 //  - the wheels turning (and the engines' side rods), smoke streaming back from the stacks
 //  - the golems penned in the golem cars, wandering about their straw
 import * as THREE from 'three';
-import { CONVOY_X } from '/shared/constants.js';
-import { CONVOY, CONVOY_FRONT, CONVOY_REAR, convoyRoute, routeAt, convoyPose, convoyCurve, routeS, trainZ, SLOT_CARS } from '/shared/convoyplan.js';
-import { mulberry32 } from '/shared/util.js';
+import { CONVOY_X } from '../shared/constants.js';
+import { CONVOY, CONVOY_FRONT, CONVOY_REAR, convoyRoute, routeAt, convoyPose, convoyCurve, routeS, trainZ, SLOT_CARS } from '../shared/convoyplan.js';
+import { mulberry32 } from '../shared/util.js';
 import { GolemView } from './golems.js';
 import { glowTexture } from './weapons.js';
 

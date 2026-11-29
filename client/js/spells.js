@@ -6,7 +6,7 @@
 //   Mend (diagonal, the Warlock's grimoire only) - a wound closed with three stitches, in a ring
 //   Hide (diagonal down, the pocket knife only)   - a closed eye inside a broken ring
 //   Charge (diagonal, the officer only)            - two crossed sabres under a forward chevron, in a broken ring
-import { SPELLS } from '/shared/combat.js';
+import { SPELLS } from '../shared/combat.js';
 
 const TAU = Math.PI * 2;
 

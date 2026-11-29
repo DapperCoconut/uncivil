@@ -1,4 +1,5 @@
 // WebSocket connection + server clock sync.
+import { WS_URL } from './config.js';
 export class Net {
   constructor() {
     this.ws = null;
@@ -16,8 +17,7 @@ export class Net {
   // mode: 'corrupted' to hold the courthouse (the Fallen update), else the public war
   connect(name, purse, duel, mode) {
     return new Promise((resolve, reject) => {
-      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      const ws = new WebSocket(`${proto}://${location.host}/ws`);
+      const ws = new WebSocket(WS_URL);
       this.ws = ws;
       ws.onopen = () => {
         this.connected = true;

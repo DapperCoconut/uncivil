@@ -50,7 +50,8 @@ function exportsOf(file) {
   return names;
 }
 function resolve(from, spec) {
-  if (spec.startsWith('/shared/')) return path.join(ROOT, 'shared', spec.slice(8));
+  // client/js reaches shared/ as ../shared/ (the server mounts it at /shared/; the Pages build copies it there)
+  if (spec.startsWith('../shared/') && path.dirname(from) === path.join(ROOT, 'client', 'js')) return path.join(ROOT, 'shared', spec.slice(10));
   if (spec.startsWith('.')) return path.resolve(path.dirname(from), spec);
   return null; // bare specifiers (three, ws, node:*) are not checked
 }
