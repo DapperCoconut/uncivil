@@ -1,0 +1,10 @@
+# Pulls the latest main from GitHub and restarts the game server if it changed. Run by uncivil-update.timer.
+[Unit]
+Description=Pull and deploy the latest Uncivil server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=PATH=@NODE_DIR@:/usr/local/bin:/usr/bin:/bin
+ExecStart=@APP_DIR@/deploy/update.sh

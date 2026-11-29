@@ -1,0 +1,32 @@
+# The Uncivil game server. Installed by deploy/install.sh. Don't edit the copy in /etc; edit this one and push.
+[Unit]
+Description=Uncivil game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=uncivil
+Group=uncivil
+WorkingDirectory=@APP_DIR@
+ExecStart=@NODE@ server/server.js
+Environment=PORT=3000 HOST=127.0.0.1 NODE_ENV=production
+Restart=always
+RestartSec=3
+
+# Hardening: the server only reads its own files and talks on the network
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

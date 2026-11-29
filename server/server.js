@@ -7,6 +7,9 @@ import { Matchmaker } from './matchmaker.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 3000;
+// HOST unset = every interface (handy for testing from other machines on the LAN).
+// Production sets HOST=127.0.0.1 so only the Cloudflare tunnel on this box can reach it.
+const HOST = process.env.HOST || undefined;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -60,6 +63,6 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, path: '/ws' });
 wss.on('connection', (ws) => mm.connect(ws));
 
-server.listen(PORT, () => {
-  console.log(`Uncivil server running at http://localhost:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`Uncivil server running at http://${HOST || 'localhost'}:${PORT}`);
 });
